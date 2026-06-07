@@ -1,0 +1,22 @@
+# Hub image — pure Go (no CGO), static, runs anywhere. The agent is NOT
+# containerized here: it needs NVML + /proc access on the GPU host, so it ships
+# as a systemd binary on bare metal (see systemd/ollamon-agent.service).
+FROM golang:1.25-alpine AS build
+
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+
+ENV CGO_ENABLED=0
+RUN go build -ldflags="-s -w" -o /out/ollamon-hub ./cmd/hub
+
+FROM alpine:3.20
+RUN apk add --no-cache ca-certificates \
+ && adduser -D -u 10001 ollamon
+COPY --from=build /out/ollamon-hub /usr/local/bin/ollamon-hub
+USER ollamon
+
+ENV OLLAMON_LISTEN=:9910
+EXPOSE 9910
+ENTRYPOINT ["/usr/local/bin/ollamon-hub"]

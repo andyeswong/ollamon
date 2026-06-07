@@ -1,0 +1,18 @@
+[Unit]
+Description=ollamon hub (aggregator)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+EnvironmentFile=-/etc/ollamon/hub.env
+ExecStart=/usr/local/bin/ollamon-hub
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

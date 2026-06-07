@@ -1,0 +1,20 @@
+[Unit]
+Description=ollamon agent (Ollama + GPU telemetry)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# root is required to read /proc/<pid>/fd of the ollama processes for socket
+# auto-discovery, and to load libnvidia-ml.so for NVML.
+User=root
+EnvironmentFile=-/etc/ollamon/agent.env
+ExecStart=/usr/local/bin/ollamon-agent
+Restart=always
+RestartSec=3
+# Hardening (kept loose because /proc + NVML access is needed).
+NoNewPrivileges=true
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
